@@ -138,6 +138,38 @@ platform:
 BootstrapInPlace:
   InstallationDisk: {{ sno_disk }}
 {% endif %}
+{% if confidentialCluster is defined and (confidentialCluster.clevis.trustee.servers or confidentialCluster.attestation.attestation_key.registration.url) %}
+confidentialCluster:
+{% if confidentialCluster.clevis is defined and confidentialCluster.clevis.trustee.servers %}
+  clevis:
+    trustee:
+{% if confidentialCluster.clevis.trustee.servers %}
+      servers:
+{% for server in confidentialCluster.clevis.trustee.servers %}
+        - url: {{ server.url }}
+{% if server.cert %}
+          cert: {{ server.cert }}
+{% else %}
+          cert: ""
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if confidentialCluster.clevis.trustee.path %}
+      path: {{ confidentialCluster.clevis.trustee.path }}
+{% endif %}
+{% endif %}
+{% if confidentialCluster.attestation is defined and confidentialCluster.attestation.attestation_key.registration.url %}
+  attestation:
+    attestation_key:
+      registration:
+        url: {{ confidentialCluster.attestation.attestation_key.registration.url }}
+{% if confidentialCluster.attestation.attestation_key.registration.certificate %}
+        certificate: {{ confidentialCluster.attestation.attestation_key.registration.certificate }}
+{% else %}
+        certificate: ""
+{% endif %}
+{% endif %}
+{% endif %}
 {% if ca != None %}
 additionalTrustBundle: |
  {{ ca | replace('\n', '\n ') }}
